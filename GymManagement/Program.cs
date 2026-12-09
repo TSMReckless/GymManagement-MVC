@@ -14,6 +14,11 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+// Dates and numbers in English (e.g. "Wednesday, 9 Dec 2026", "1,800")
+// whatever the language of the Windows machine is
+app.UseRequestLocalization("en-US");
+
 app.UseRouting();
 
 app.UseAuthorization();
