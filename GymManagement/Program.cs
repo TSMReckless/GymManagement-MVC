@@ -25,6 +25,9 @@ builder.Services.AddScoped<IPlanService, PlanService>();
 builder.Services.AddScoped<IMemberRepository, MemberRepository>();
 builder.Services.AddScoped<IMemberService, MemberService>();
 
+// Member photos on disk (Uploads/ folder, outside wwwroot)
+builder.Services.AddScoped<IAttachmentService, AttachmentService>();
+
 // AutoMapper (v13+ has DI built in): registers IMapper with the mapping profiles
 builder.Services.AddAutoMapper(cfg => cfg.AddProfile<MemberProfile>());
 

@@ -480,3 +480,6 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# Uploaded member photos (runtime data, not source)
+GymManagement/Uploads/
