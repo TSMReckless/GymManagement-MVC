@@ -52,13 +52,13 @@ public class PlanService : IPlanService
             return null;
         }
 
-        // Business rules: inactive plans and plans with active memberships are locked
+        // Inactive plans, or plans with active memberships, can't be edited
         if (!plan.IsActive || _planRepository.HasActiveMemberships(id))
         {
             return false;
         }
 
-        // Copy ONLY the allowed fields (Name is never changed)
+        // Name stays the same
         plan.Description = model.Description;
         plan.DurationDays = model.DurationDays;
         plan.Price = model.Price;
@@ -75,7 +75,7 @@ public class PlanService : IPlanService
             return null;
         }
 
-        // Activating is always allowed; deactivating isn't while members are still on the plan
+        // Can't deactivate while members are still on the plan
         if (plan.IsActive && _planRepository.HasActiveMemberships(id))
         {
             return false;

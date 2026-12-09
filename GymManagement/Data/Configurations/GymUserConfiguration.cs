@@ -4,9 +4,8 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace GymManagement.Data.Configurations;
 
-// Rules shared by Member and Trainer (Documentation.docx, section 7).
-// Abstract, so ApplyConfigurationsFromAssembly skips it; the concrete
-// MemberConfiguration / TrainerConfiguration call it.
+// Shared rules for Member and Trainer. Abstract so it's skipped by
+// ApplyConfigurationsFromAssembly; the concrete configs call it.
 public abstract class GymUserConfiguration<T> : IEntityTypeConfiguration<T> where T : GymUser
 {
     public virtual void Configure(EntityTypeBuilder<T> builder)
@@ -27,10 +26,8 @@ public abstract class GymUserConfiguration<T> : IEntityTypeConfiguration<T> wher
             t.HasCheckConstraint($"CK_{typeof(T).Name}_Email", "Email LIKE '_%@_%._%'");
         });
 
-        // JoinDate (Member) / HireDate (Trainer) = insertion date
         builder.Property(u => u.CreatedAt).HasDefaultValueSql("GETDATE()");
 
-        // Address is stored inside the same table: Address_BuildingNumber, Address_Street, Address_City
         builder.OwnsOne(u => u.Address, address =>
         {
             address.Property(a => a.Street).HasColumnType("varchar(30)");

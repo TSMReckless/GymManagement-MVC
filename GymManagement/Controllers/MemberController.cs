@@ -15,20 +15,16 @@ public class MemberController : Controller
         _memberService = memberService;
     }
 
-    // GET /Member
     public IActionResult Index() => View(_memberService.GetAllMembers());
 
-    // GET /Member/Details/5
     public IActionResult Details(int id)
     {
         var member = _memberService.GetMemberDetails(id);
         return member is null ? BackToIndexWithError(NotFoundMessage) : View(member);
     }
 
-    // GET /Member/Create
     public IActionResult Create() => View();
 
-    // POST /Member/Create
     [HttpPost]
     [ValidateAntiForgeryToken]
     public IActionResult Create(CreateMemberViewModel model)
@@ -49,14 +45,12 @@ public class MemberController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    // GET /Member/Edit/5
     public IActionResult Edit(int id)
     {
         var model = _memberService.GetMemberToUpdate(id);
         return model is null ? BackToIndexWithError(NotFoundMessage) : View(model);
     }
 
-    // POST /Member/Edit/5
     [HttpPost]
     [ValidateAntiForgeryToken]
     public IActionResult Edit([FromRoute] int id, UpdateMemberViewModel model)
@@ -77,14 +71,14 @@ public class MemberController : Controller
         return RedirectToAction(nameof(Details), new { id });
     }
 
-    // GET /Member/Delete/5 → confirmation page only, deletes nothing
+    // Confirmation page only, deletes nothing
     public IActionResult Delete(int id)
     {
         var member = _memberService.GetMemberDetails(id);
         return member is null ? BackToIndexWithError(NotFoundMessage) : View(member);
     }
 
-    // POST /Member/Delete/5 → the real delete (never on GET: links get prefetched / CSRF)
+    // Delete happens on POST only, never on a GET link
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
     public IActionResult DeleteConfirmed(int id)
@@ -105,7 +99,7 @@ public class MemberController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    // GET /Member/Picture/5 → the stored photo (404 → the <img> falls back to the default avatar)
+    // Serves the member's photo; 404 lets the view fall back to the default avatar
     public IActionResult Picture(int id)
     {
         var path = _memberService.GetPhotoPath(id);
@@ -118,7 +112,6 @@ public class MemberController : Controller
         return PhysicalFile(path, contentType);
     }
 
-    // Email / phone must be unique: errors go under the matching field
     private void AddUniquenessErrors(string? email, string? phone, int excludeId = 0)
     {
         if (!string.IsNullOrWhiteSpace(email) && _memberService.IsEmailTaken(email, excludeId))

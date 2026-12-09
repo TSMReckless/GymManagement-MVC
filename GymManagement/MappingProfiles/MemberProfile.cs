@@ -4,17 +4,14 @@ using GymManagement.ViewModels.MemberViewModels;
 
 namespace GymManagement.MappingProfiles;
 
-// Properties with the same name are copied automatically;
-// ForMember is only needed when the name or the type differs.
 public class MemberProfile : Profile
 {
     public MemberProfile()
     {
-        // ----- Entity → ViewModel (pages that show data) -----
         CreateMap<Member, MemberViewModel>()
             .ForMember(d => d.Gender, o => o.MapFrom(s => s.Gender.ToString()));
 
-        // Membership fields (PlanName, status, dates) are filled by MemberService
+        // PlanName / status / dates are filled in MemberService
         CreateMap<Member, MemberDetailsViewModel>()
             .ForMember(d => d.Gender, o => o.MapFrom(s => s.Gender.ToString()))
             .ForMember(d => d.DateOfBirth, o => o.MapFrom(s => s.DateOfBirth.ToShortDateString()))
@@ -25,13 +22,11 @@ public class MemberProfile : Profile
             .ForMember(d => d.MembershipStartDate, o => o.Ignore())
             .ForMember(d => d.MembershipEndDate, o => o.Ignore());
 
-        // Edit form, filled from the entity (Address is flattened)
         CreateMap<Member, UpdateMemberViewModel>()
             .ForMember(d => d.BuildingNumber, o => o.MapFrom(s => s.Address.BuildingNumber))
             .ForMember(d => d.Street, o => o.MapFrom(s => s.Address.Street))
             .ForMember(d => d.City, o => o.MapFrom(s => s.Address.City));
 
-        // ----- ViewModel → Entity (forms that save data) -----
         CreateMap<CreateMemberViewModel, Member>()
             .ForMember(d => d.DateOfBirth, o => o.MapFrom(s => s.DateOfBirth!.Value))
             .ForMember(d => d.Gender, o => o.MapFrom(s => s.Gender!.Value))
@@ -41,10 +36,9 @@ public class MemberProfile : Profile
                 Street = s.Street,
                 City = s.City
             }))
-            .ForMember(d => d.Photo, o => o.Ignore());   // set by MemberService after upload
+            .ForMember(d => d.Photo, o => o.Ignore());
 
-        // Copied ONTO the existing entity: Name is never changed,
-        // the address fields are written into the existing Address object
+        // Map onto the existing entity: keep the name, write the address fields in place
         CreateMap<UpdateMemberViewModel, Member>()
             .ForMember(d => d.Name, o => o.Ignore())
             .ForMember(d => d.Address, o => o.Ignore())

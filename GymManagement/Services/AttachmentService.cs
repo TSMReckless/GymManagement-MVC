@@ -10,7 +10,7 @@ public class AttachmentService : IAttachmentService
 
     public AttachmentService(IWebHostEnvironment env, ILogger<AttachmentService> logger)
     {
-        // <project>/Uploads — not under wwwroot, so files can't be requested directly
+        // Uploads folder lives outside wwwroot so files aren't served directly
         _root = Path.Combine(env.ContentRootPath, "Uploads");
         _logger = logger;
     }
@@ -28,7 +28,7 @@ public class AttachmentService : IAttachmentService
         var directory = Path.Combine(_root, folder);
         Directory.CreateDirectory(directory);
 
-        // Never use the client's file name: random name + checked extension
+        // Random name instead of the client's file name
         var fileName = $"{Guid.NewGuid()}{extension}";
         using var stream = File.Create(Path.Combine(directory, fileName));
         file.CopyTo(stream);
@@ -37,7 +37,6 @@ public class AttachmentService : IAttachmentService
 
     public string? GetPath(string fileName, string folder)
     {
-        // GetFileName strips any "../" so the path can't leave the folder
         var path = Path.Combine(_root, folder, Path.GetFileName(fileName));
         return File.Exists(path) ? path : null;
     }
@@ -56,7 +55,6 @@ public class AttachmentService : IAttachmentService
         }
         catch (IOException ex)
         {
-            // The member row is already gone; a leftover file is not worth failing the request
             _logger.LogWarning(ex, "Could not delete photo {FileName}", fileName);
         }
     }

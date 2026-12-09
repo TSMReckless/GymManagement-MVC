@@ -23,7 +23,6 @@ public class MemberService : IMemberService
 
     public IEnumerable<MemberViewModel> GetAllMembers()
     {
-        // Rules are in MappingProfiles/MemberProfile.cs
         return _mapper.Map<IEnumerable<MemberViewModel>>(_memberRepository.GetAll());
     }
 
@@ -58,7 +57,6 @@ public class MemberService : IMemberService
             member.Photo = fileName;
         }
 
-        // CreatedAt (JoinDate) is left empty → the database sets GETDATE()
         _memberRepository.Add(member);
         return _memberRepository.SaveChanges() > 0;
     }
@@ -71,8 +69,7 @@ public class MemberService : IMemberService
 
     public bool? UpdateMember(int id, UpdateMemberViewModel model)
     {
-        // Load the real row first, then copy the form ONTO it.
-        // _mapper.Map<Member>(model) would create a new object (Id = 0, no photo, no birth date).
+        // Load the real row and map onto it, so Id, photo and birth date stay
         var member = _memberRepository.GetById(id);
         if (member is null)
         {
@@ -103,7 +100,6 @@ public class MemberService : IMemberService
         _memberRepository.Delete(member);
         var deleted = _memberRepository.SaveChanges() > 0;
 
-        // Remove the file only after the row is really gone
         if (deleted && photo is not null)
         {
             _attachments.Delete(photo, PhotoFolder);
@@ -118,7 +114,7 @@ public class MemberService : IMemberService
         return photo is null ? null : _attachments.GetPath(photo, PhotoFolder);
     }
 
-    // The membership that hasn't ended yet (the running one, or the next one)
+    // The running membership, or the next upcoming one
     private static void AddCurrentMembership(MemberDetailsViewModel details, Member member)
     {
         var current = member.Memberships

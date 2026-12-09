@@ -3,7 +3,6 @@ using GymManagement.Models;
 
 namespace GymManagement.Data;
 
-// Fills empty lookup tables from the JSON files in Data/SeedData
 public static class DbSeeder
 {
     private static readonly JsonSerializerOptions JsonOptions = new() { PropertyNameCaseInsensitive = true };
@@ -15,13 +14,12 @@ public static class DbSeeder
 
     private static void SeedPlans(GymDbContext context, ILogger logger)
     {
-        // Runs on every start, so it must do nothing once plans exist (no duplicates)
+        // Nothing to do once plans exist
         if (context.Plans.Any())
         {
             return;
         }
 
-        // The file is copied next to the .dll (CopyToOutputDirectory in the .csproj)
         var path = Path.Combine(AppContext.BaseDirectory, "Data", "SeedData", "plans.json");
         if (!File.Exists(path))
         {
@@ -31,7 +29,6 @@ public static class DbSeeder
 
         var plans = JsonSerializer.Deserialize<List<Plan>>(File.ReadAllText(path), JsonOptions) ?? [];
 
-        // Same rules as the database: duration 1–365 days, price above zero
         var valid = plans
             .Where(p => !string.IsNullOrWhiteSpace(p.Name) && p.DurationDays is >= 1 and <= 365 && p.Price > 0)
             .ToList();
