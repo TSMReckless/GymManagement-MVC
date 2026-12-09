@@ -1,4 +1,5 @@
 using GymManagement.Data;
+using GymManagement.MappingProfiles;
 using GymManagement.Repositories;
 using GymManagement.Repositories.Interfaces;
 using GymManagement.Services;
@@ -20,6 +21,12 @@ builder.Services.AddScoped<IPlanRepository, PlanRepository>();
 
 // Business logic layer: controllers talk to services, services talk to repositories
 builder.Services.AddScoped<IPlanService, PlanService>();
+
+builder.Services.AddScoped<IMemberRepository, MemberRepository>();
+builder.Services.AddScoped<IMemberService, MemberService>();
+
+// AutoMapper (v13+ has DI built in): registers IMapper with the mapping profiles
+builder.Services.AddAutoMapper(cfg => cfg.AddProfile<MemberProfile>());
 
 var app = builder.Build();
 

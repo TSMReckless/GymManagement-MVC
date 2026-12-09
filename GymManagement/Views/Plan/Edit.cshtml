@@ -53,3 +53,9 @@
         <button type="submit" class="btn-r btn-primary-r"><i class="bi bi-check2"></i> Save plan</button>
     </div>
 </form>
+
+@* Client-side validation: jquery.validate + unobtrusive read the data-val-* attributes
+   that asp-for generates from the ViewModel's [Required] / [Range] rules *@
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
