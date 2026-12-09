@@ -1,7 +1,20 @@
+using GymManagement.Data;
+using GymManagement.Repositories;
+using GymManagement.Repositories.Interfaces;
+using Microsoft.EntityFrameworkCore;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+
+// DbContext: Scoped = one instance per HTTP request.
+// The connection string is read from appsettings.json → ConnectionStrings:DefaultConnection
+builder.Services.AddDbContext<GymDbContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+// Whenever a class asks for IPlanRepository, give it a PlanRepository (one per request)
+builder.Services.AddScoped<IPlanRepository, PlanRepository>();
 
 var app = builder.Build();
 

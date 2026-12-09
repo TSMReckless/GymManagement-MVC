@@ -5,19 +5,17 @@ namespace GymManagement.Data;
 
 public class GymDbContext : DbContext
 {
+    // The options (provider + connection string) come from Program.cs
+    // through dependency injection (AddDbContext)
+    public GymDbContext(DbContextOptions<GymDbContext> options) : base(options)
+    {
+    }
+
     public DbSet<Member> Members { get; set; }
     public DbSet<Trainer> Trainers { get; set; }
     public DbSet<Plan> Plans { get; set; }
     public DbSet<Session> Sessions { get; set; }
     public DbSet<Membership> Memberships { get; set; }
-
-    // Session 02 way (as in the video). In Session 03 this moves to
-    // appsettings.json + dependency injection, and OnConfiguring is deleted.
-    protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
-    {
-        optionsBuilder.UseSqlServer(
-            "Server=.;Database=GymDb;Trusted_Connection=True;TrustServerCertificate=True");
-    }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
