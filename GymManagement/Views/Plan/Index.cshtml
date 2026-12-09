@@ -1,4 +1,4 @@
-﻿@model IEnumerable<Plan>
+﻿@model IEnumerable<PlanViewModel>
 @{
     ViewData["Title"] = "Plans";
 }
@@ -44,7 +44,6 @@ else
                 <div class="plan-meta"><i class="bi bi-calendar-range"></i> @plan.DurationDays days</div>
                 <p class="plan-desc">@plan.Description</p>
 
-                @* Edit = Session 03 (GET) / Session 04 (POST). ToggleStatus = Session 04. *@
                 <div class="card-foot">
                     @if (plan.IsActive)
                     {
@@ -65,3 +64,4 @@ else
         }
     </div>
 }
+

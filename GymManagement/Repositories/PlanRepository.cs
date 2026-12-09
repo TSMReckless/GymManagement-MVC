@@ -35,4 +35,11 @@ public class PlanRepository : IPlanRepository
         _context.Plans.Update(plan);
         return _context.SaveChanges();
     }
+
+    public bool HasActiveMemberships(int planId)
+    {
+        // Translated to SQL: SELECT CASE WHEN EXISTS (...)
+        return _context.Memberships
+            .Any(m => m.PlanId == planId && m.EndDate > DateTime.Now);
+    }
 }

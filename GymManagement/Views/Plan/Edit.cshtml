@@ -1,4 +1,7 @@
-﻿@model Plan
+﻿@model UpdatePlanViewModel
+@{
+    ViewData["Title"] = "Edit plan";
+}
 
 <div class="page-head">
     <div>
@@ -7,14 +10,18 @@
     </div>
 </div>
 
-@* The POST action (saving the changes) is Session 04 *@
-<form asp-action="Edit" asp-route-id="@Model.Id" method="post" class="card-r form-card">
+@* method="post" → the form tag helper adds the anti-forgery token automatically.
+   The id in the URL (/Plan/Edit/5) is kept as an ambient route value. *@
+<form asp-action="Edit" method="post" class="card-r form-card">
+
+    @* Errors not tied to one field (ModelState.AddModelError("", ...)) *@
+    <div asp-validation-summary="ModelOnly" class="form-alert"></div>
 
     <div class="form-section">
         <div class="form-grid">
             <div class="field full">
-                <label asp-for="Name"></label>
-                <input asp-for="Name" class="input-r" readonly />
+                <label asp-for="PlanName"></label>
+                <input asp-for="PlanName" class="input-r" readonly />
                 <div class="field-hint">Plan names can't be changed.</div>
             </div>
             <div class="field">
@@ -23,6 +30,7 @@
                     <input asp-for="Price" type="number" class="input-r" />
                     <span class="addon">EGP</span>
                 </div>
+                <span asp-validation-for="Price" class="field-error"></span>
             </div>
             <div class="field">
                 <label asp-for="DurationDays"></label>
@@ -30,10 +38,12 @@
                     <input asp-for="DurationDays" type="number" class="input-r" />
                     <span class="addon">days</span>
                 </div>
+                <span asp-validation-for="DurationDays" class="field-error"></span>
             </div>
             <div class="field full">
                 <label asp-for="Description"></label>
                 <textarea asp-for="Description" class="input-r" rows="4"></textarea>
+                <span asp-validation-for="Description" class="field-error"></span>
             </div>
         </div>
     </div>

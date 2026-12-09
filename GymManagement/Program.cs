@@ -1,6 +1,8 @@
 using GymManagement.Data;
 using GymManagement.Repositories;
 using GymManagement.Repositories.Interfaces;
+using GymManagement.Services;
+using GymManagement.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -15,6 +17,9 @@ builder.Services.AddDbContext<GymDbContext>(options =>
 
 // Whenever a class asks for IPlanRepository, give it a PlanRepository (one per request)
 builder.Services.AddScoped<IPlanRepository, PlanRepository>();
+
+// Business logic layer: controllers talk to services, services talk to repositories
+builder.Services.AddScoped<IPlanService, PlanService>();
 
 var app = builder.Build();
 
