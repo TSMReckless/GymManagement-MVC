@@ -1,4 +1,4 @@
-using GymManagement.Data;
+﻿using GymManagement.Data;
 using GymManagement.MappingProfiles;
 using GymManagement.Repositories;
 using GymManagement.Repositories.Interfaces;
@@ -12,7 +12,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllersWithViews();
 
 // DbContext: Scoped = one instance per HTTP request.
-// The connection string is read from appsettings.json → ConnectionStrings:DefaultConnection
+// The connection string is read from appsettings.json â†’ ConnectionStrings:DefaultConnection
 builder.Services.AddDbContext<GymDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
@@ -32,6 +32,14 @@ builder.Services.AddScoped<IAttachmentService, AttachmentService>();
 builder.Services.AddAutoMapper(cfg => cfg.AddProfile<MemberProfile>());
 
 var app = builder.Build();
+
+// Seed data (plans.json) - only fills empty tables, safe on every start
+using (var scope = app.Services.CreateScope())
+{
+    var context = scope.ServiceProvider.GetRequiredService<GymDbContext>();
+    var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
+    DbSeeder.Seed(context, logger);
+}
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
@@ -60,3 +68,4 @@ app.MapControllerRoute(
 
 
 app.Run();
+
