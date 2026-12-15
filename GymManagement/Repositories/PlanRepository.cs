@@ -5,37 +5,35 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GymManagement.Repositories;
 
-public class PlanRepository : IPlanRepository
+// The CRUD methods are inherited from GenericRepository<Plan>
+public class PlanRepository : GenericRepository<Plan>, IPlanRepository
 {
-    private readonly GymDbContext _context;
-
-    public PlanRepository(GymDbContext context)
+    public PlanRepository(GymDbContext dbContext) : base(dbContext)
     {
-        _context = context;
     }
 
-    public IEnumerable<Plan> GetAll()
+    // Plans list is shown cheapest first
+    public override async Task<IEnumerable<Plan>> GetAllAsync(CancellationToken ct = default)
     {
-        return _context.Plans
+        return await Table
             .AsNoTracking()
             .OrderBy(p => p.Price)
-            .ToList();
+            .ToListAsync(ct);
     }
 
-    public Plan? GetById(int id)
+    public Task<bool> HasActiveMembershipsAsync(int planId, CancellationToken ct = default)
     {
-        return _context.Plans.Find(id);
+        return _dbContext.Memberships
+            .AnyAsync(m => m.PlanId == planId && m.EndDate > DateTime.Now, ct);
     }
 
-    public int Update(Plan plan)
+    // Filtered in the database (WHERE IsActive = 1), same order as the Plans page
+    public async Task<IEnumerable<Plan>> GetActivePlansAsync(CancellationToken ct = default)
     {
-        _context.Plans.Update(plan);
-        return _context.SaveChanges();
-    }
-
-    public bool HasActiveMemberships(int planId)
-    {
-        return _context.Memberships
-            .Any(m => m.PlanId == planId && m.EndDate > DateTime.Now);
+        return await Table
+            .AsNoTracking()
+            .Where(p => p.IsActive)
+            .OrderBy(p => p.Price)
+            .ToListAsync(ct);
     }
 }

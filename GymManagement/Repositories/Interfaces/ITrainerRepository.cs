@@ -2,21 +2,12 @@
 
 namespace GymManagement.Repositories.Interfaces;
 
-public interface ITrainerRepository
+// GetAll, GetById, Any, Add, Update, Delete, SaveChanges come from IGenericRepository<Trainer>
+public interface ITrainerRepository : IGenericRepository<Trainer>
 {
-    IEnumerable<Trainer> GetAll();
-
-    // Tracked entity (for Update / Delete)
-    Trainer? GetById(int id);
-
-    void Add(Trainer trainer);
-    void Update(Trainer trainer);
-    void Delete(Trainer trainer);
-    int SaveChanges();
-
     // excludeId = the trainer being edited
-    bool IsEmailTaken(string email, int excludeId = 0);
-    bool IsPhoneTaken(string phone, int excludeId = 0);
+    Task<bool> IsEmailTakenAsync(string email, int excludeId = 0, CancellationToken ct = default);
+    Task<bool> IsPhoneTakenAsync(string phone, int excludeId = 0, CancellationToken ct = default);
 
-    bool HasSessions(int trainerId);
+    Task<bool> HasSessionsAsync(int trainerId, CancellationToken ct = default);
 }

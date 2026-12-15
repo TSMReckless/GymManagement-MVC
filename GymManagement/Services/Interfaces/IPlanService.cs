@@ -4,11 +4,11 @@ namespace GymManagement.Services.Interfaces;
 
 public interface IPlanService
 {
-    IEnumerable<PlanViewModel> GetAllPlans();
+    Task<IEnumerable<PlanViewModel>> GetAllPlansAsync(CancellationToken ct = default);
 
-    UpdatePlanViewModel? GetPlanToUpdate(int id);
+    Task<UpdatePlanViewModel?> GetPlanToUpdateAsync(int id, CancellationToken ct = default);
 
     // null = not found, false = not allowed, true = saved
-    bool? UpdatePlan(int id, UpdatePlanViewModel model);
-    bool? ToggleStatus(int id);
+    Task<bool?> UpdatePlanAsync(int id, UpdatePlanViewModel model, CancellationToken ct = default);
+    Task<bool?> ToggleStatusAsync(int id, CancellationToken ct = default);
 }

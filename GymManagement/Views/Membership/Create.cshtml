@@ -1,0 +1,76 @@
+@model CreateMembershipViewModel
+@{
+    ViewData["Title"] = "New membership";
+
+    // ViewBag is dynamic: .Any() can't be called on it, so the lists are read into typed variables.
+    // ?? [] keeps the page working (empty lists) if a controller path forgot to fill them.
+    var members = ViewBag.Members as List<SelectListItem> ?? [];
+    var plans = ViewBag.Plans as List<SelectListItem> ?? [];
+    var canCreate = members.Count > 0 && plans.Count > 0;
+}
+
+<div class="page-head">
+    <div>
+        <h1 class="page-title">New membership</h1>
+        <p class="page-sub">Put a member on a plan. The end date is calculated from the plan's duration.</p>
+    </div>
+</div>
+
+@if (!canCreate)
+{
+    <div class="callout" style="max-width:860px;margin-bottom:18px">
+        <i class="bi bi-info-circle"></i>
+        <div>
+            @if (members.Count == 0)
+            {
+                <span>There are no members yet. <a asp-controller="Member" asp-action="Create">Add a member</a> first.</span>
+            }
+            else
+            {
+                <span>No plan is available. <a asp-controller="Plan" asp-action="Index">Activate a plan</a> first.</span>
+            }
+        </div>
+    </div>
+}
+
+<form asp-action="Create" method="post" class="card-r form-card">
+    <div asp-validation-summary="ModelOnly" class="form-alert"></div>
+
+    <div class="form-section">
+        <h2 class="form-section-title">Membership details</h2>
+        <p class="form-section-hint">Only active plans are listed. A member who still has a membership can renew: the new one starts when the current one ends.</p>
+        <div class="form-grid">
+            <div class="field">
+                <label asp-for="MemberId"></label>
+                @* value="" (not "0"): an empty choice must arrive as null so [Required] catches it *@
+                <select asp-for="MemberId" asp-items="members" class="input-r">
+                    <option value="">Choose a member</option>
+                </select>
+                <span asp-validation-for="MemberId" class="field-error"></span>
+            </div>
+            <div class="field">
+                <label asp-for="PlanId"></label>
+                <select asp-for="PlanId" asp-items="plans" class="input-r">
+                    <option value="">Choose a plan</option>
+                </select>
+                <span asp-validation-for="PlanId" class="field-error"></span>
+            </div>
+            <div class="field">
+                <label asp-for="StartDate"></label>
+                @* min only greys out past days in the picker; the service checks the date again *@
+                <input asp-for="StartDate" type="date" class="input-r" min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                <div class="field-hint">Today or later. A future date makes it upcoming.</div>
+                <span asp-validation-for="StartDate" class="field-error"></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="form-actions">
+        <a class="btn-r btn-ghost-r" asp-action="Index">Cancel</a>
+        <button type="submit" class="btn-r btn-primary-r" disabled="@(!canCreate)"><i class="bi bi-check2"></i> Create membership</button>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

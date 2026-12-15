@@ -14,9 +14,10 @@ public class PlanService : IPlanService
         _planRepository = planRepository;
     }
 
-    public IEnumerable<PlanViewModel> GetAllPlans()
+    public async Task<IEnumerable<PlanViewModel>> GetAllPlansAsync(CancellationToken ct = default)
     {
-        return _planRepository.GetAll().Select(p => new PlanViewModel
+        var plans = await _planRepository.GetAllAsync(ct);
+        return plans.Select(p => new PlanViewModel
         {
             Id = p.Id,
             Name = p.Name,
@@ -27,9 +28,9 @@ public class PlanService : IPlanService
         });
     }
 
-    public UpdatePlanViewModel? GetPlanToUpdate(int id)
+    public async Task<UpdatePlanViewModel?> GetPlanToUpdateAsync(int id, CancellationToken ct = default)
     {
-        var plan = _planRepository.GetById(id);
+        var plan = await _planRepository.GetByIdAsync(id, ct);
         if (plan is null)
         {
             return null;
@@ -44,16 +45,16 @@ public class PlanService : IPlanService
         };
     }
 
-    public bool? UpdatePlan(int id, UpdatePlanViewModel model)
+    public async Task<bool?> UpdatePlanAsync(int id, UpdatePlanViewModel model, CancellationToken ct = default)
     {
-        var plan = _planRepository.GetById(id);
+        var plan = await _planRepository.GetByIdAsync(id, ct);
         if (plan is null)
         {
             return null;
         }
 
         // Inactive plans, or plans with active memberships, can't be edited
-        if (!plan.IsActive || _planRepository.HasActiveMemberships(id))
+        if (!plan.IsActive || await _planRepository.HasActiveMembershipsAsync(id, ct))
         {
             return false;
         }
@@ -64,19 +65,20 @@ public class PlanService : IPlanService
         plan.Price = model.Price;
         plan.UpdatedAt = DateTime.Now;
 
-        return _planRepository.Update(plan) > 0;
+        // plan is tracked (GetByIdAsync uses FindAsync), so SaveChanges writes only the changed columns
+        return await _planRepository.SaveChangesAsync(ct) > 0;
     }
 
-    public bool? ToggleStatus(int id)
+    public async Task<bool?> ToggleStatusAsync(int id, CancellationToken ct = default)
     {
-        var plan = _planRepository.GetById(id);
+        var plan = await _planRepository.GetByIdAsync(id, ct);
         if (plan is null)
         {
             return null;
         }
 
         // Can't deactivate while members are still on the plan
-        if (plan.IsActive && _planRepository.HasActiveMemberships(id))
+        if (plan.IsActive && await _planRepository.HasActiveMembershipsAsync(id, ct))
         {
             return false;
         }
@@ -84,6 +86,6 @@ public class PlanService : IPlanService
         plan.IsActive = !plan.IsActive;
         plan.UpdatedAt = DateTime.Now;
 
-        return _planRepository.Update(plan) > 0;
+        return await _planRepository.SaveChangesAsync(ct) > 0;
     }
 }

@@ -15,11 +15,12 @@ public class TrainerController : Controller
         _trainerService = trainerService;
     }
 
-    public IActionResult Index() => View(_trainerService.GetAllTrainers());
+    public async Task<IActionResult> Index(CancellationToken ct)
+        => View(await _trainerService.GetAllTrainersAsync(ct));
 
-    public IActionResult Details(int id)
+    public async Task<IActionResult> Details(int id, CancellationToken ct)
     {
-        var trainer = _trainerService.GetTrainerDetails(id);
+        var trainer = await _trainerService.GetTrainerDetailsAsync(id, ct);
         return trainer is null ? BackToIndexWithError(NotFoundMessage) : View(trainer);
     }
 
@@ -27,15 +28,15 @@ public class TrainerController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public IActionResult Create(CreateTrainerViewModel model)
+    public async Task<IActionResult> Create(CreateTrainerViewModel model, CancellationToken ct)
     {
-        AddUniquenessErrors(model.Email, model.Phone);
+        await AddUniquenessErrorsAsync(model.Email, model.Phone, 0, ct);
         if (!ModelState.IsValid)
         {
             return View(model);
         }
 
-        if (!_trainerService.CreateTrainer(model))
+        if (!await _trainerService.CreateTrainerAsync(model, ct))
         {
             ModelState.AddModelError("", "The trainer couldn't be saved. Please try again.");
             return View(model);
@@ -45,23 +46,23 @@ public class TrainerController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    public IActionResult Edit(int id)
+    public async Task<IActionResult> Edit(int id, CancellationToken ct)
     {
-        var model = _trainerService.GetTrainerToUpdate(id);
+        var model = await _trainerService.GetTrainerToUpdateAsync(id, ct);
         return model is null ? BackToIndexWithError(NotFoundMessage) : View(model);
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public IActionResult Edit([FromRoute] int id, TrainerToUpdateViewModel model)
+    public async Task<IActionResult> Edit([FromRoute] int id, TrainerToUpdateViewModel model, CancellationToken ct)
     {
-        AddUniquenessErrors(model.Email, model.Phone, excludeId: id);
+        await AddUniquenessErrorsAsync(model.Email, model.Phone, id, ct);
         if (!ModelState.IsValid)
         {
             return View(model);
         }
 
-        if (_trainerService.UpdateTrainer(id, model) is null)
+        if (await _trainerService.UpdateTrainerAsync(id, model, ct) is null)
         {
             return BackToIndexWithError(NotFoundMessage);
         }
@@ -71,17 +72,17 @@ public class TrainerController : Controller
     }
 
     // Confirmation page only, deletes nothing
-    public IActionResult Delete(int id)
+    public async Task<IActionResult> Delete(int id, CancellationToken ct)
     {
-        var trainer = _trainerService.GetTrainerDetails(id);
+        var trainer = await _trainerService.GetTrainerDetailsAsync(id, ct);
         return trainer is null ? BackToIndexWithError(NotFoundMessage) : View(trainer);
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public IActionResult DeleteConfirmed(int id)
+    public async Task<IActionResult> DeleteConfirmed(int id, CancellationToken ct)
     {
-        var result = _trainerService.DeleteTrainer(id);
+        var result = await _trainerService.DeleteTrainerAsync(id, ct);
 
         if (result is null)
         {
@@ -97,14 +98,14 @@ public class TrainerController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    private void AddUniquenessErrors(string? email, string? phone, int excludeId = 0)
+    private async Task AddUniquenessErrorsAsync(string? email, string? phone, int excludeId, CancellationToken ct)
     {
-        if (!string.IsNullOrWhiteSpace(email) && _trainerService.IsEmailTaken(email, excludeId))
+        if (!string.IsNullOrWhiteSpace(email) && await _trainerService.IsEmailTakenAsync(email, excludeId, ct))
         {
             ModelState.AddModelError("Email", "This email is already registered");
         }
 
-        if (!string.IsNullOrWhiteSpace(phone) && _trainerService.IsPhoneTaken(phone, excludeId))
+        if (!string.IsNullOrWhiteSpace(phone) && await _trainerService.IsPhoneTakenAsync(phone, excludeId, ct))
         {
             ModelState.AddModelError("Phone", "This phone number is already registered");
         }

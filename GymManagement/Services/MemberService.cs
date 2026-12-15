@@ -21,14 +21,15 @@ public class MemberService : IMemberService
         _mapper = mapper;
     }
 
-    public IEnumerable<MemberViewModel> GetAllMembers()
+    public async Task<IEnumerable<MemberViewModel>> GetAllMembersAsync(CancellationToken ct = default)
     {
-        return _mapper.Map<IEnumerable<MemberViewModel>>(_memberRepository.GetAll());
+        var members = await _memberRepository.GetAllAsync(ct);
+        return _mapper.Map<IEnumerable<MemberViewModel>>(members);
     }
 
-    public MemberDetailsViewModel? GetMemberDetails(int id)
+    public async Task<MemberDetailsViewModel?> GetMemberDetailsAsync(int id, CancellationToken ct = default)
     {
-        var member = _memberRepository.GetByIdWithMemberships(id);
+        var member = await _memberRepository.GetByIdWithMembershipsAsync(id, ct);
         if (member is null)
         {
             return null;
@@ -39,11 +40,13 @@ public class MemberService : IMemberService
         return details;
     }
 
-    public bool IsEmailTaken(string email, int excludeId = 0) => _memberRepository.IsEmailTaken(email, excludeId);
+    public Task<bool> IsEmailTakenAsync(string email, int excludeId = 0, CancellationToken ct = default)
+        => _memberRepository.IsEmailTakenAsync(email, excludeId, ct);
 
-    public bool IsPhoneTaken(string phone, int excludeId = 0) => _memberRepository.IsPhoneTaken(phone, excludeId);
+    public Task<bool> IsPhoneTakenAsync(string phone, int excludeId = 0, CancellationToken ct = default)
+        => _memberRepository.IsPhoneTakenAsync(phone, excludeId, ct);
 
-    public bool CreateMember(CreateMemberViewModel model)
+    public async Task<bool> CreateMemberAsync(CreateMemberViewModel model, CancellationToken ct = default)
     {
         var member = _mapper.Map<Member>(model);
 
@@ -58,19 +61,19 @@ public class MemberService : IMemberService
         }
 
         _memberRepository.Add(member);
-        return _memberRepository.SaveChanges() > 0;
+        return await _memberRepository.SaveChangesAsync(ct) > 0;
     }
 
-    public UpdateMemberViewModel? GetMemberToUpdate(int id)
+    public async Task<UpdateMemberViewModel?> GetMemberToUpdateAsync(int id, CancellationToken ct = default)
     {
-        var member = _memberRepository.GetById(id);
+        var member = await _memberRepository.GetByIdAsync(id, ct);
         return member is null ? null : _mapper.Map<UpdateMemberViewModel>(member);
     }
 
-    public bool? UpdateMember(int id, UpdateMemberViewModel model)
+    public async Task<bool?> UpdateMemberAsync(int id, UpdateMemberViewModel model, CancellationToken ct = default)
     {
         // Load the real row and map onto it, so Id, photo and birth date stay
-        var member = _memberRepository.GetById(id);
+        var member = await _memberRepository.GetByIdAsync(id, ct);
         if (member is null)
         {
             return null;
@@ -79,26 +82,27 @@ public class MemberService : IMemberService
         _mapper.Map(model, member);
         member.UpdatedAt = DateTime.Now;
 
-        _memberRepository.Update(member);
-        return _memberRepository.SaveChanges() > 0;
+        // member is tracked (GetByIdAsync uses FindAsync), so no Update() call:
+        // SaveChanges writes only the columns that actually changed
+        return await _memberRepository.SaveChangesAsync(ct) > 0;
     }
 
-    public bool? DeleteMember(int id)
+    public async Task<bool?> DeleteMemberAsync(int id, CancellationToken ct = default)
     {
-        var member = _memberRepository.GetById(id);
+        var member = await _memberRepository.GetByIdAsync(id, ct);
         if (member is null)
         {
             return null;
         }
 
-        if (_memberRepository.HasActiveMembership(id))
+        if (await _memberRepository.HasActiveMembershipAsync(id, ct))
         {
             return false;
         }
 
         var photo = member.Photo;
         _memberRepository.Delete(member);
-        var deleted = _memberRepository.SaveChanges() > 0;
+        var deleted = await _memberRepository.SaveChangesAsync(ct) > 0;
 
         if (deleted && photo is not null)
         {
@@ -108,9 +112,9 @@ public class MemberService : IMemberService
         return deleted;
     }
 
-    public string? GetPhotoPath(int id)
+    public async Task<string?> GetPhotoPathAsync(int id, CancellationToken ct = default)
     {
-        var photo = _memberRepository.GetById(id)?.Photo;
+        var photo = (await _memberRepository.GetByIdAsync(id, ct))?.Photo;
         return photo is null ? null : _attachments.GetPath(photo, PhotoFolder);
     }
 

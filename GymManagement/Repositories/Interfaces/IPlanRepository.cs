@@ -2,12 +2,12 @@
 
 namespace GymManagement.Repositories.Interfaces;
 
-public interface IPlanRepository
+// GetAll, GetById, Update, SaveChanges come from IGenericRepository<Plan>
+public interface IPlanRepository : IGenericRepository<Plan>
 {
-    IEnumerable<Plan> GetAll();
-    Plan? GetById(int id);
-    int Update(Plan plan);
-
     // True if the plan has a membership that hasn't ended yet
-    bool HasActiveMemberships(int planId);
+    Task<bool> HasActiveMembershipsAsync(int planId, CancellationToken ct = default);
+
+    // Plans that can still be sold (IsActive), for the New membership dropdown
+    Task<IEnumerable<Plan>> GetActivePlansAsync(CancellationToken ct = default);
 }

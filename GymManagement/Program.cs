@@ -13,6 +13,9 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddDbContext<GymDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
+// Open generic: IGenericRepository<Session> etc. works without a specific repository
+builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
+
 builder.Services.AddScoped<IPlanRepository, PlanRepository>();
 builder.Services.AddScoped<IPlanService, PlanService>();
 
@@ -22,12 +25,16 @@ builder.Services.AddScoped<IMemberService, MemberService>();
 builder.Services.AddScoped<ITrainerRepository, TrainerRepository>();
 builder.Services.AddScoped<ITrainerService, TrainerService>();
 
+builder.Services.AddScoped<IMembershipRepository, MembershipRepository>();
+builder.Services.AddScoped<IMembershipService, MembershipService>();
+
 builder.Services.AddScoped<IAttachmentService, AttachmentService>();
 
 builder.Services.AddAutoMapper(cfg =>
 {
     cfg.AddProfile<MemberProfile>();
     cfg.AddProfile<TrainerProfile>();
+    cfg.AddProfile<MembershipProfile>();
 });
 
 var app = builder.Build();

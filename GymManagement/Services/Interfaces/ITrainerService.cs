@@ -4,21 +4,21 @@ namespace GymManagement.Services.Interfaces;
 
 public interface ITrainerService
 {
-    IEnumerable<TrainerViewModel> GetAllTrainers();
+    Task<IEnumerable<TrainerViewModel>> GetAllTrainersAsync(CancellationToken ct = default);
 
     // null → the trainer doesn't exist
-    TrainerViewModel? GetTrainerDetails(int id);
+    Task<TrainerViewModel?> GetTrainerDetailsAsync(int id, CancellationToken ct = default);
 
-    bool IsEmailTaken(string email, int excludeId = 0);
-    bool IsPhoneTaken(string phone, int excludeId = 0);
+    Task<bool> IsEmailTakenAsync(string email, int excludeId = 0, CancellationToken ct = default);
+    Task<bool> IsPhoneTakenAsync(string phone, int excludeId = 0, CancellationToken ct = default);
 
-    bool CreateTrainer(CreateTrainerViewModel model);
+    Task<bool> CreateTrainerAsync(CreateTrainerViewModel model, CancellationToken ct = default);
 
-    TrainerToUpdateViewModel? GetTrainerToUpdate(int id);
+    Task<TrainerToUpdateViewModel?> GetTrainerToUpdateAsync(int id, CancellationToken ct = default);
 
     // null → not found / true → saved
-    bool? UpdateTrainer(int id, TrainerToUpdateViewModel model);
+    Task<bool?> UpdateTrainerAsync(int id, TrainerToUpdateViewModel model, CancellationToken ct = default);
 
     // null → not found / false → has sessions / true → deleted
-    bool? DeleteTrainer(int id);
+    Task<bool?> DeleteTrainerAsync(int id, CancellationToken ct = default);
 }

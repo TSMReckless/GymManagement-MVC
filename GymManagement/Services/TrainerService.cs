@@ -17,39 +17,42 @@ public class TrainerService : ITrainerService
         _mapper = mapper;
     }
 
-    public IEnumerable<TrainerViewModel> GetAllTrainers()
+    public async Task<IEnumerable<TrainerViewModel>> GetAllTrainersAsync(CancellationToken ct = default)
     {
         // Rules are in MappingProfiles/TrainerProfile.cs
-        return _mapper.Map<IEnumerable<TrainerViewModel>>(_trainerRepository.GetAll());
+        var trainers = await _trainerRepository.GetAllAsync(ct);
+        return _mapper.Map<IEnumerable<TrainerViewModel>>(trainers);
     }
 
-    public TrainerViewModel? GetTrainerDetails(int id)
+    public async Task<TrainerViewModel?> GetTrainerDetailsAsync(int id, CancellationToken ct = default)
     {
-        var trainer = _trainerRepository.GetById(id);
+        var trainer = await _trainerRepository.GetByIdAsync(id, ct);
         return trainer is null ? null : _mapper.Map<TrainerViewModel>(trainer);
     }
 
-    public bool IsEmailTaken(string email, int excludeId = 0) => _trainerRepository.IsEmailTaken(email, excludeId);
+    public Task<bool> IsEmailTakenAsync(string email, int excludeId = 0, CancellationToken ct = default)
+        => _trainerRepository.IsEmailTakenAsync(email, excludeId, ct);
 
-    public bool IsPhoneTaken(string phone, int excludeId = 0) => _trainerRepository.IsPhoneTaken(phone, excludeId);
+    public Task<bool> IsPhoneTakenAsync(string phone, int excludeId = 0, CancellationToken ct = default)
+        => _trainerRepository.IsPhoneTakenAsync(phone, excludeId, ct);
 
-    public bool CreateTrainer(CreateTrainerViewModel model)
+    public async Task<bool> CreateTrainerAsync(CreateTrainerViewModel model, CancellationToken ct = default)
     {
         // CreatedAt (HireDate) is left empty → the database sets GETDATE()
         _trainerRepository.Add(_mapper.Map<Trainer>(model));
-        return _trainerRepository.SaveChanges() > 0;
+        return await _trainerRepository.SaveChangesAsync(ct) > 0;
     }
 
-    public TrainerToUpdateViewModel? GetTrainerToUpdate(int id)
+    public async Task<TrainerToUpdateViewModel?> GetTrainerToUpdateAsync(int id, CancellationToken ct = default)
     {
-        var trainer = _trainerRepository.GetById(id);
+        var trainer = await _trainerRepository.GetByIdAsync(id, ct);
         return trainer is null ? null : _mapper.Map<TrainerToUpdateViewModel>(trainer);
     }
 
-    public bool? UpdateTrainer(int id, TrainerToUpdateViewModel model)
+    public async Task<bool?> UpdateTrainerAsync(int id, TrainerToUpdateViewModel model, CancellationToken ct = default)
     {
         // Copy the form ONTO the real row, so Id, name, birth date and hire date stay
-        var trainer = _trainerRepository.GetById(id);
+        var trainer = await _trainerRepository.GetByIdAsync(id, ct);
         if (trainer is null)
         {
             return null;
@@ -58,24 +61,25 @@ public class TrainerService : ITrainerService
         _mapper.Map(model, trainer);
         trainer.UpdatedAt = DateTime.Now;
 
-        _trainerRepository.Update(trainer);
-        return _trainerRepository.SaveChanges() > 0;
+        // trainer is tracked (GetByIdAsync uses FindAsync), so no Update() call:
+        // SaveChanges writes only the columns that actually changed
+        return await _trainerRepository.SaveChangesAsync(ct) > 0;
     }
 
-    public bool? DeleteTrainer(int id)
+    public async Task<bool?> DeleteTrainerAsync(int id, CancellationToken ct = default)
     {
-        var trainer = _trainerRepository.GetById(id);
+        var trainer = await _trainerRepository.GetByIdAsync(id, ct);
         if (trainer is null)
         {
             return null;
         }
 
-        if (_trainerRepository.HasSessions(id))
+        if (await _trainerRepository.HasSessionsAsync(id, ct))
         {
             return false;
         }
 
         _trainerRepository.Delete(trainer);
-        return _trainerRepository.SaveChanges() > 0;
+        return await _trainerRepository.SaveChangesAsync(ct) > 0;
     }
 }

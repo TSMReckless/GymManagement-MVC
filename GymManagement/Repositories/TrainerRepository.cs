@@ -5,43 +5,29 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GymManagement.Repositories;
 
-public class TrainerRepository : ITrainerRepository
+// The CRUD methods are inherited from GenericRepository<Trainer>
+public class TrainerRepository : GenericRepository<Trainer>, ITrainerRepository
 {
-    private readonly GymDbContext _context;
-
-    public TrainerRepository(GymDbContext context)
+    public TrainerRepository(GymDbContext dbContext) : base(dbContext)
     {
-        _context = context;
     }
 
-    public IEnumerable<Trainer> GetAll()
+    // Trainers list is shown by name
+    public override async Task<IEnumerable<Trainer>> GetAllAsync(CancellationToken ct = default)
     {
-        return _context.Trainers
+        return await Table
             .AsNoTracking()
             .OrderBy(t => t.Name)
-            .ToList();
+            .ToListAsync(ct);
     }
 
-    public Trainer? GetById(int id) => _context.Trainers.Find(id);
+    public Task<bool> IsEmailTakenAsync(string email, int excludeId = 0, CancellationToken ct = default)
+        => AnyAsync(t => t.Email == email && t.Id != excludeId, ct);
 
-    public void Add(Trainer trainer) => _context.Trainers.Add(trainer);
-
-    public void Update(Trainer trainer) => _context.Trainers.Update(trainer);
-
-    public void Delete(Trainer trainer) => _context.Trainers.Remove(trainer);
-
-    public int SaveChanges() => _context.SaveChanges();
-
-    public bool IsEmailTaken(string email, int excludeId = 0)
-    {
-        return _context.Trainers.Any(t => t.Email == email && t.Id != excludeId);
-    }
-
-    public bool IsPhoneTaken(string phone, int excludeId = 0)
-    {
-        return _context.Trainers.Any(t => t.Phone == phone && t.Id != excludeId);
-    }
+    public Task<bool> IsPhoneTakenAsync(string phone, int excludeId = 0, CancellationToken ct = default)
+        => AnyAsync(t => t.Phone == phone && t.Id != excludeId, ct);
 
     // Past or upcoming: deleting the trainer would cascade-delete these sessions
-    public bool HasSessions(int trainerId) => _context.Sessions.Any(s => s.TrainerId == trainerId);
+    public Task<bool> HasSessionsAsync(int trainerId, CancellationToken ct = default)
+        => _dbContext.Sessions.AnyAsync(s => s.TrainerId == trainerId, ct);
 }

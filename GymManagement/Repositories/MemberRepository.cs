@@ -5,55 +5,41 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GymManagement.Repositories;
 
-public class MemberRepository : IMemberRepository
+// The CRUD methods are inherited from GenericRepository<Member>
+public class MemberRepository : GenericRepository<Member>, IMemberRepository
 {
-    private readonly GymDbContext _context;
-
-    public MemberRepository(GymDbContext context)
+    public MemberRepository(GymDbContext dbContext) : base(dbContext)
     {
-        _context = context;
     }
 
-    public IEnumerable<Member> GetAll()
+    // Members list is shown by name
+    public override async Task<IEnumerable<Member>> GetAllAsync(CancellationToken ct = default)
     {
-        return _context.Members
+        return await Table
             .AsNoTracking()
             .OrderBy(m => m.Name)
-            .ToList();
+            .ToListAsync(ct);
     }
 
-    public Member? GetById(int id) => _context.Members.Find(id);
-
-    public Member? GetByIdWithMemberships(int id)
+    public Task<Member?> GetByIdWithMembershipsAsync(int id, CancellationToken ct = default)
     {
         // Without Include, Memberships would be empty and PlanName always null
-        return _context.Members
+        return Table
             .AsNoTracking()
             .Include(m => m.Memberships)
                 .ThenInclude(ms => ms.Plan)
-            .FirstOrDefault(m => m.Id == id);
+            .FirstOrDefaultAsync(m => m.Id == id, ct);
     }
 
-    public void Add(Member member) => _context.Members.Add(member);
+    public Task<bool> IsEmailTakenAsync(string email, int excludeId = 0, CancellationToken ct = default)
+        => AnyAsync(m => m.Email == email && m.Id != excludeId, ct);
 
-    public void Update(Member member) => _context.Members.Update(member);
+    public Task<bool> IsPhoneTakenAsync(string phone, int excludeId = 0, CancellationToken ct = default)
+        => AnyAsync(m => m.Phone == phone && m.Id != excludeId, ct);
 
-    public void Delete(Member member) => _context.Members.Remove(member);
-
-    public int SaveChanges() => _context.SaveChanges();
-
-    public bool IsEmailTaken(string email, int excludeId = 0)
+    public Task<bool> HasActiveMembershipAsync(int memberId, CancellationToken ct = default)
     {
-        return _context.Members.Any(m => m.Email == email && m.Id != excludeId);
-    }
-
-    public bool IsPhoneTaken(string phone, int excludeId = 0)
-    {
-        return _context.Members.Any(m => m.Phone == phone && m.Id != excludeId);
-    }
-
-    public bool HasActiveMembership(int memberId)
-    {
-        return _context.Memberships.Any(ms => ms.MemberId == memberId && ms.EndDate > DateTime.Now);
+        return _dbContext.Memberships
+            .AnyAsync(ms => ms.MemberId == memberId && ms.EndDate > DateTime.Now, ct);
     }
 }

@@ -13,20 +13,20 @@ public class PlanController : Controller
         _planService = planService;
     }
 
-    public IActionResult Index()
+    public async Task<IActionResult> Index(CancellationToken ct)
     {
-        var plans = _planService.GetAllPlans();
+        var plans = await _planService.GetAllPlansAsync(ct);
         return View(plans);
     }
 
-    public IActionResult Edit(int id)
+    public async Task<IActionResult> Edit(int id, CancellationToken ct)
     {
         if (id <= 0)
         {
             return NotFound();
         }
 
-        var model = _planService.GetPlanToUpdate(id);
+        var model = await _planService.GetPlanToUpdateAsync(id, ct);
         if (model is null)
         {
             return NotFound();
@@ -37,14 +37,14 @@ public class PlanController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public IActionResult Edit([FromRoute] int id, UpdatePlanViewModel model)
+    public async Task<IActionResult> Edit([FromRoute] int id, UpdatePlanViewModel model, CancellationToken ct)
     {
         if (!ModelState.IsValid)
         {
             return View(model);
         }
 
-        var result = _planService.UpdatePlan(id, model);
+        var result = await _planService.UpdatePlanAsync(id, model, ct);
 
         if (result is null)
         {
@@ -64,9 +64,9 @@ public class PlanController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public IActionResult ToggleStatus(int id)
+    public async Task<IActionResult> ToggleStatus(int id, CancellationToken ct)
     {
-        var result = _planService.ToggleStatus(id);
+        var result = await _planService.ToggleStatusAsync(id, ct);
 
         if (result is null)
         {

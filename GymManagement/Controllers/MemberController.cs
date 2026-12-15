@@ -4,6 +4,8 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace GymManagement.Controllers;
 
+// CancellationToken ct in an action is filled by ASP.NET Core: it fires when the browser
+// closes the request, so the database query stops too.
 public class MemberController : Controller
 {
     private const string NotFoundMessage = "Member not found";
@@ -15,11 +17,12 @@ public class MemberController : Controller
         _memberService = memberService;
     }
 
-    public IActionResult Index() => View(_memberService.GetAllMembers());
+    public async Task<IActionResult> Index(CancellationToken ct)
+        => View(await _memberService.GetAllMembersAsync(ct));
 
-    public IActionResult Details(int id)
+    public async Task<IActionResult> Details(int id, CancellationToken ct)
     {
-        var member = _memberService.GetMemberDetails(id);
+        var member = await _memberService.GetMemberDetailsAsync(id, ct);
         return member is null ? BackToIndexWithError(NotFoundMessage) : View(member);
     }
 
@@ -27,15 +30,15 @@ public class MemberController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public IActionResult Create(CreateMemberViewModel model)
+    public async Task<IActionResult> Create(CreateMemberViewModel model, CancellationToken ct)
     {
-        AddUniquenessErrors(model.Email, model.Phone);
+        await AddUniquenessErrorsAsync(model.Email, model.Phone, 0, ct);
         if (!ModelState.IsValid)
         {
             return View(model);
         }
 
-        if (!_memberService.CreateMember(model))
+        if (!await _memberService.CreateMemberAsync(model, ct))
         {
             ModelState.AddModelError(nameof(model.PhotoFile), "The file is not a valid JPG or PNG image");
             return View(model);
@@ -45,23 +48,23 @@ public class MemberController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    public IActionResult Edit(int id)
+    public async Task<IActionResult> Edit(int id, CancellationToken ct)
     {
-        var model = _memberService.GetMemberToUpdate(id);
+        var model = await _memberService.GetMemberToUpdateAsync(id, ct);
         return model is null ? BackToIndexWithError(NotFoundMessage) : View(model);
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public IActionResult Edit([FromRoute] int id, UpdateMemberViewModel model)
+    public async Task<IActionResult> Edit([FromRoute] int id, UpdateMemberViewModel model, CancellationToken ct)
     {
-        AddUniquenessErrors(model.Email, model.Phone, excludeId: id);
+        await AddUniquenessErrorsAsync(model.Email, model.Phone, id, ct);
         if (!ModelState.IsValid)
         {
             return View(model);
         }
 
-        var result = _memberService.UpdateMember(id, model);
+        var result = await _memberService.UpdateMemberAsync(id, model, ct);
         if (result is null)
         {
             return BackToIndexWithError(NotFoundMessage);
@@ -72,18 +75,18 @@ public class MemberController : Controller
     }
 
     // Confirmation page only, deletes nothing
-    public IActionResult Delete(int id)
+    public async Task<IActionResult> Delete(int id, CancellationToken ct)
     {
-        var member = _memberService.GetMemberDetails(id);
+        var member = await _memberService.GetMemberDetailsAsync(id, ct);
         return member is null ? BackToIndexWithError(NotFoundMessage) : View(member);
     }
 
     // Delete happens on POST only, never on a GET link
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
-    public IActionResult DeleteConfirmed(int id)
+    public async Task<IActionResult> DeleteConfirmed(int id, CancellationToken ct)
     {
-        var result = _memberService.DeleteMember(id);
+        var result = await _memberService.DeleteMemberAsync(id, ct);
 
         if (result is null)
         {
@@ -100,9 +103,9 @@ public class MemberController : Controller
     }
 
     // Serves the member's photo; 404 lets the view fall back to the default avatar
-    public IActionResult Picture(int id)
+    public async Task<IActionResult> Picture(int id, CancellationToken ct)
     {
-        var path = _memberService.GetPhotoPath(id);
+        var path = await _memberService.GetPhotoPathAsync(id, ct);
         if (path is null)
         {
             return NotFound();
@@ -112,14 +115,14 @@ public class MemberController : Controller
         return PhysicalFile(path, contentType);
     }
 
-    private void AddUniquenessErrors(string? email, string? phone, int excludeId = 0)
+    private async Task AddUniquenessErrorsAsync(string? email, string? phone, int excludeId, CancellationToken ct)
     {
-        if (!string.IsNullOrWhiteSpace(email) && _memberService.IsEmailTaken(email, excludeId))
+        if (!string.IsNullOrWhiteSpace(email) && await _memberService.IsEmailTakenAsync(email, excludeId, ct))
         {
             ModelState.AddModelError("Email", "This email is already registered");
         }
 
-        if (!string.IsNullOrWhiteSpace(phone) && _memberService.IsPhoneTaken(phone, excludeId))
+        if (!string.IsNullOrWhiteSpace(phone) && await _memberService.IsPhoneTakenAsync(phone, excludeId, ct))
         {
             ModelState.AddModelError("Phone", "This phone number is already registered");
         }

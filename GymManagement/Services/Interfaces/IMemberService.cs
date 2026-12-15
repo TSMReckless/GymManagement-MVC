@@ -4,19 +4,19 @@ namespace GymManagement.Services.Interfaces;
 
 public interface IMemberService
 {
-    IEnumerable<MemberViewModel> GetAllMembers();
-    MemberDetailsViewModel? GetMemberDetails(int id);
+    Task<IEnumerable<MemberViewModel>> GetAllMembersAsync(CancellationToken ct = default);
+    Task<MemberDetailsViewModel?> GetMemberDetailsAsync(int id, CancellationToken ct = default);
 
-    bool IsEmailTaken(string email, int excludeId = 0);
-    bool IsPhoneTaken(string phone, int excludeId = 0);
+    Task<bool> IsEmailTakenAsync(string email, int excludeId = 0, CancellationToken ct = default);
+    Task<bool> IsPhoneTakenAsync(string phone, int excludeId = 0, CancellationToken ct = default);
 
-    bool CreateMember(CreateMemberViewModel model);
+    Task<bool> CreateMemberAsync(CreateMemberViewModel model, CancellationToken ct = default);
 
-    UpdateMemberViewModel? GetMemberToUpdate(int id);
-    bool? UpdateMember(int id, UpdateMemberViewModel model);
+    Task<UpdateMemberViewModel?> GetMemberToUpdateAsync(int id, CancellationToken ct = default);
+    Task<bool?> UpdateMemberAsync(int id, UpdateMemberViewModel model, CancellationToken ct = default);
 
     // null = not found, false = has an active membership, true = deleted
-    bool? DeleteMember(int id);
+    Task<bool?> DeleteMemberAsync(int id, CancellationToken ct = default);
 
-    string? GetPhotoPath(int id);
+    Task<string?> GetPhotoPathAsync(int id, CancellationToken ct = default);
 }

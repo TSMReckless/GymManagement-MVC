@@ -1,0 +1,101 @@
+@model IEnumerable<MembershipViewModel>
+@{
+    ViewData["Title"] = "Memberships";
+
+    // Badge colour per status (Status comes from Membership.Status)
+    static string StatusBadge(string status) => status switch
+    {
+        "Active" => "badge-ok",
+        "Upcoming" => "badge-info",
+        _ => "badge-warn"
+    };
+
+    // Share of the plan still left, 0-100, for the bar under "Time left"
+    static int PercentLeft(MembershipViewModel m)
+    {
+        var totalDays = (m.EndDate - m.StartDate).TotalDays;
+        return totalDays <= 0 ? 0 : (int)Math.Clamp(m.RemainingDays / totalDays * 100, 0, 100);
+    }
+}
+
+@* Toasts (TempData) are shown by the _Toasts partial in _Layout *@
+<div class="page-head">
+    <div>
+        <h1 class="page-title">Memberships</h1>
+        <p class="page-sub">Every membership with its plan, period and how much time is left.</p>
+    </div>
+    <div class="page-actions">
+        <a class="btn-r btn-primary-r" asp-action="Create"><i class="bi bi-plus-lg"></i> New membership</a>
+    </div>
+</div>
+
+<div class="card-r">
+    @if (!Model.Any())
+    {
+        <div class="empty">
+            <div class="empty-icon"><i class="bi bi-card-checklist"></i></div>
+            <h3>No memberships yet</h3>
+            <p>Put a member on a plan to see it here.</p>
+            <a class="btn-r btn-primary-r" asp-action="Create"><i class="bi bi-plus-lg"></i> New membership</a>
+        </div>
+    }
+    else
+    {
+        <div class="toolbar">
+            <div class="search">
+                <i class="bi bi-search"></i>
+                <input type="search" placeholder="Search by member or plan" data-search="#memberships-body" aria-label="Search memberships" />
+            </div>
+            <span class="count-pill">
+                @Model.Count(m => m.Status == "Active") active ·
+                @Model.Count(m => m.Status == "Expired") expired
+            </span>
+        </div>
+        <div class="table-wrap">
+            <table class="table-r">
+                <thead>
+                    <tr>
+                        <th>Member</th>
+                        <th>Plan</th>
+                        <th>Period</th>
+                        <th>Time left</th>
+                        <th>Status</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody id="memberships-body">
+                    @foreach (var membership in Model)
+                    {
+                        <tr data-search-item>
+                            <td>
+                                <div class="person">
+                                    <img class="avatar" src="@Url.Action("Picture", "Member", new { id = membership.MemberId })" alt="" loading="lazy" onerror="this.onerror=null;this.src='@Url.Content("~/images/default-avatar.png")'" />
+                                    <a class="person-name" asp-controller="Member" asp-action="Details" asp-route-id="@membership.MemberId">@membership.MemberName</a>
+                                </div>
+                            </td>
+                            <td>@membership.PlanName</td>
+                            <td>@membership.StartDate.ToString("d MMM yyyy") – @membership.EndDate.ToString("d MMM yyyy")</td>
+                            <td>
+                                <div>@membership.RemainingDays days</div>
+                                <div class="progress-r"><span style="width:@PercentLeft(membership)%"></span></div>
+                            </td>
+                            <td><span class="badge-r @StatusBadge(membership.Status)">@membership.Status</span></td>
+                            <td>
+                                @* Cancel = POST form (asp-action adds the anti-forgery token); data-confirm asks first (site.js) *@
+                                @if (membership.EndDate > DateTime.Now)
+                                {
+                                    var confirmText = membership.StartDate > DateTime.Now
+                                        ? $"Cancel {membership.MemberName}'s {membership.PlanName}? It hasn't started, so it will be removed."
+                                        : $"Cancel {membership.MemberName}'s {membership.PlanName}? It ends today and stays in the history.";
+                                    <form asp-action="Cancel" asp-route-id="@membership.Id" method="post" data-confirm="@confirmText">
+                                        <button type="submit" class="btn-r btn-soft-danger btn-sm-r"><i class="bi bi-x-circle"></i> Cancel</button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

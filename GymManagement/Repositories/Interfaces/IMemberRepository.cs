@@ -2,24 +2,15 @@
 
 namespace GymManagement.Repositories.Interfaces;
 
-public interface IMemberRepository
+// GetAll, GetById, Any, Add, Update, Delete, SaveChanges come from IGenericRepository<Member>
+public interface IMemberRepository : IGenericRepository<Member>
 {
-    IEnumerable<Member> GetAll();
-
-    // Tracked entity (for Update / Delete)
-    Member? GetById(int id);
-
     // Read-only, with memberships and their plans (for Details / Delete page)
-    Member? GetByIdWithMemberships(int id);
-
-    void Add(Member member);
-    void Update(Member member);
-    void Delete(Member member);
-    int SaveChanges();
+    Task<Member?> GetByIdWithMembershipsAsync(int id, CancellationToken ct = default);
 
     // excludeId = the member being edited (so his own email doesn't count as "taken")
-    bool IsEmailTaken(string email, int excludeId = 0);
-    bool IsPhoneTaken(string phone, int excludeId = 0);
+    Task<bool> IsEmailTakenAsync(string email, int excludeId = 0, CancellationToken ct = default);
+    Task<bool> IsPhoneTakenAsync(string phone, int excludeId = 0, CancellationToken ct = default);
 
-    bool HasActiveMembership(int memberId);
+    Task<bool> HasActiveMembershipAsync(int memberId, CancellationToken ct = default);
 }
