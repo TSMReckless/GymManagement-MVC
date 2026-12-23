@@ -1,0 +1,40 @@
+@* Layout for pages used before login: brand panel on the left, one card on the right *@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] · Route Gym</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+    <link rel="stylesheet" href="~/bootstrap-icons/font/bootstrap-icons.min.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/route.css" asp-append-version="true" />
+</head>
+<body class="auth-body">
+    <partial name="_Toasts" />
+
+    <div class="auth-shell">
+        <aside class="auth-brand">
+            <div class="auth-logo"><span>R</span> ROUTE <small>Gym Management</small></div>
+            <div>
+                <h1>Run your gym from one place.</h1>
+                <p>Members, trainers, plans and memberships, for the gym staff only.</p>
+            </div>
+            <small class="auth-foot">.NET Track · Route Academy</small>
+        </aside>
+
+        <main class="auth-main">
+            <div class="auth-card">
+                @RenderBody()
+            </div>
+        </main>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

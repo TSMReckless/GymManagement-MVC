@@ -1,0 +1,16 @@
+@using GymManagement.Controllers
+@{
+    ViewData["Title"] = "Check your inbox";
+    Layout = "_AuthLayout";
+}
+
+<h2>Check your inbox</h2>
+@* Same text whether the email exists or not, so nobody can probe which emails are registered *@
+<p class="auth-sub">If this email belongs to a staff account, we've sent a link to reset the password.</p>
+
+<div class="auth-note">
+    The link works <b>one time</b> and expires in <b>@AccountController.ResetLinkValidHours hours</b>.
+    Didn't get it? Check the spam folder.
+</div>
+
+<a class="auth-link auth-back" asp-action="Login">Back to login</a>

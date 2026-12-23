@@ -1,9 +1,11 @@
 ﻿using GymManagement.Models;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace GymManagement.Data;
 
-public class GymDbContext : DbContext
+// IdentityDbContext adds the AspNet* tables (users, roles, claims, logins, tokens)
+public class GymDbContext : IdentityDbContext<ApplicationUser>
 {
     // The options (provider + connection string) come from Program.cs
     // through dependency injection (AddDbContext)
@@ -19,6 +21,9 @@ public class GymDbContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        // Must run first: it configures the Identity tables
+        base.OnModelCreating(modelBuilder);
+
         // Picks up every IEntityTypeConfiguration class in Data/Configurations
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(GymDbContext).Assembly);
     }

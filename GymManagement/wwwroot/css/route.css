@@ -1776,3 +1776,142 @@ textarea.input-r {
         max-width: none;
     }
 }
+
+/* ---------- Auth pages (login, forgot / reset password) ---------- */
+.auth-body {
+    background: var(--bg);
+    min-height: 100vh;
+}
+
+.auth-shell {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    min-height: 100vh;
+}
+
+.auth-brand {
+    background: linear-gradient(160deg, var(--route-navy-900), var(--route-navy));
+    color: #fff;
+    padding: 40px 48px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+    .auth-brand h1 {
+        font-size: 34px;
+        line-height: 1.2;
+        margin: 0 0 12px;
+    }
+
+    .auth-brand p {
+        color: #c4d0e6;
+        max-width: 380px;
+    }
+
+.auth-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 800;
+    letter-spacing: .08em;
+}
+
+    .auth-logo span {
+        display: grid;
+        place-items: center;
+        width: 34px;
+        height: 34px;
+        border-radius: 9px;
+        background: #fff;
+        color: var(--route-navy);
+    }
+
+    .auth-logo small {
+        font-weight: 500;
+        letter-spacing: 0;
+        color: #b7c5df;
+    }
+
+.auth-foot {
+    color: #9fb0cf;
+}
+
+.auth-main {
+    display: grid;
+    place-items: center;
+    padding: 32px;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 400px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 32px;
+}
+
+    .auth-card h2 {
+        margin: 0 0 6px;
+        font-size: 22px;
+        color: var(--ink);
+    }
+
+    .auth-card .auth-sub {
+        color: var(--muted);
+        margin: 0 0 22px;
+        font-size: 14px;
+    }
+
+    .auth-card .field {
+        margin-bottom: 16px;
+    }
+
+    .auth-card .btn-r {
+        width: 100%;
+    }
+
+.auth-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+    font-size: 13.5px;
+}
+
+.auth-link {
+    color: var(--route-blue);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+    .auth-link:hover {
+        text-decoration: underline;
+    }
+
+.auth-back {
+    display: block;
+    text-align: center;
+    margin-top: 16px;
+}
+
+.auth-note {
+    border-left: 3px solid var(--route-navy);
+    background: var(--route-tint);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 13.5px;
+    color: var(--ink-2);
+}
+
+@media (max-width: 860px) {
+    .auth-shell {
+        grid-template-columns: 1fr;
+    }
+
+    .auth-brand {
+        display: none;
+    }
+}

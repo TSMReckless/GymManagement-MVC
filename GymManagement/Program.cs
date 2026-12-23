@@ -1,4 +1,9 @@
-﻿using GymManagement.Data;
+﻿using GymManagement.Controllers;
+using GymManagement.Data;
+using GymManagement.Helpers;
+using GymManagement.Models;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using GymManagement.MappingProfiles;
 using GymManagement.Repositories;
 using GymManagement.Repositories.Interfaces;
@@ -30,6 +35,38 @@ builder.Services.AddScoped<IMembershipService, MembershipService>();
 
 builder.Services.AddScoped<IAttachmentService, AttachmentService>();
 
+// Staff logins (Identity). Users/roles live in GymDbContext's AspNet* tables.
+builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
+    {
+        options.User.RequireUniqueEmail = true;
+        options.Password.RequiredLength = 8;
+        options.Password.RequireUppercase = true;
+        options.Password.RequireLowercase = true;
+        options.Password.RequireDigit = true;
+        options.Password.RequireNonAlphanumeric = true;
+        options.Lockout.MaxFailedAccessAttempts = 5;
+        options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(10);
+    })
+    .AddEntityFrameworkStores<GymDbContext>()
+    .AddDefaultTokenProviders();   // reset-password tokens
+
+// The reset email says the link expires in N hours: make it true (default is 1 day)
+builder.Services.Configure<DataProtectionTokenProviderOptions>(options =>
+    options.TokenLifespan = TimeSpan.FromHours(AccountController.ResetLinkValidHours));
+
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.LoginPath = "/Account/Login";
+    options.AccessDeniedPath = "/Account/AccessDenied";
+});
+
+// Every page needs a login unless it says [AllowAnonymous] (Account pages, static files)
+builder.Services.AddAuthorizationBuilder()
+    .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
+
+builder.Services.Configure<MailSettings>(builder.Configuration.GetSection("MailSettings"));
+builder.Services.AddScoped<IMailService, MailService>();
+
 builder.Services.AddAutoMapper(cfg =>
 {
     cfg.AddProfile<MemberProfile>();
@@ -45,6 +82,7 @@ using (var scope = app.Services.CreateScope())
     var context = scope.ServiceProvider.GetRequiredService<GymDbContext>();
     var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
     DbSeeder.Seed(context, logger);
+    await IdentitySeeder.SeedAsync(scope.ServiceProvider, app.Configuration, logger);
 }
 
 if (!app.Environment.IsDevelopment())
@@ -60,9 +98,10 @@ app.UseRequestLocalization("en-US");
 
 app.UseRouting();
 
-app.UseAuthorization();
+app.UseAuthentication();   // who is this? (reads the login cookie)
+app.UseAuthorization();    // may they open this endpoint?
 
-app.MapStaticAssets();
+app.MapStaticAssets().AllowAnonymous();   // CSS/JS must load on the login page too
 
 app.MapControllerRoute(
     name: "default",
