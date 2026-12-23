@@ -1,11 +1,13 @@
 ﻿using GymManagement.Services.Interfaces;
 using GymManagement.ViewModels.MemberViewModels;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 
 namespace GymManagement.Controllers;
 
 // CancellationToken ct in an action is filled by ASP.NET Core: it fires when the browser
 // closes the request, so the database query stops too.
+[Authorize]
 public class MemberController : Controller
 {
     private const string NotFoundMessage = "Member not found";
@@ -134,3 +136,4 @@ public class MemberController : Controller
         return RedirectToAction(nameof(Index));
     }
 }
+

@@ -1,11 +1,13 @@
-using GymManagement.Services.Interfaces;
+﻿using GymManagement.Services.Interfaces;
 using GymManagement.ViewModels.MembershipViewModels;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace GymManagement.Controllers;
 
 // Memberships pages: Index (list), Create, then Cancel
+[Authorize]
 public class MembershipController : Controller
 {
     private readonly IMembershipService _membershipService;
@@ -74,10 +76,11 @@ public class MembershipController : Controller
         var members = await _membershipService.GetMembersForDropDownAsync(ct);
         var plans = await _membershipService.GetPlansForDropDownAsync(ct);
 
-        // SelectListItem(text shown, value sent) — typed, so no "Id" / "Name" strings to mistype
+        // SelectListItem(text shown, value sent) â€” typed, so no "Id" / "Name" strings to mistype
         ViewBag.Members = members.Select(m => new SelectListItem(m.Name, m.Id.ToString())).ToList();
         ViewBag.Plans = plans
             .Select(p => new SelectListItem($"{p.Name} ({p.DurationDays} days)", p.Id.ToString()))
             .ToList();
     }
 }
+

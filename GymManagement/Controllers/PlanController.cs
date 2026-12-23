@@ -1,9 +1,11 @@
 ﻿using GymManagement.Services.Interfaces;
 using GymManagement.ViewModels.PlanViewModels;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 
 namespace GymManagement.Controllers;
 
+[Authorize]
 public class PlanController : Controller
 {
     private readonly IPlanService _planService;
@@ -85,3 +87,4 @@ public class PlanController : Controller
         return RedirectToAction(nameof(Index));
     }
 }
+

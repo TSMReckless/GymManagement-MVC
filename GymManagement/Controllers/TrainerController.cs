@@ -1,9 +1,11 @@
 ﻿using GymManagement.Services.Interfaces;
 using GymManagement.ViewModels.TrainerViewModels;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 
 namespace GymManagement.Controllers;
 
+[Authorize]
 public class TrainerController : Controller
 {
     private const string NotFoundMessage = "Trainer not found";
@@ -117,3 +119,4 @@ public class TrainerController : Controller
         return RedirectToAction(nameof(Index));
     }
 }
+

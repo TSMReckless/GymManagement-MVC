@@ -1,8 +1,105 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@model GymManagement.ViewModels.DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="page-head">
+    <div>
+        <h1 class="page-title">Dashboard</h1>
+        <p class="page-sub">A quick look at the gym — members, trainers, plans and memberships.</p>
+    </div>
+    <div class="page-actions">
+        <a class="btn-r btn-outline-r" asp-controller="Member" asp-action="Create"><i class="bi bi-person-plus"></i> Add member</a>
+        <a class="btn-r btn-primary-r" asp-controller="Membership" asp-action="Create"><i class="bi bi-card-checklist"></i> New membership</a>
+    </div>
+</div>
+
+<div class="kpi-grid">
+    <div class="kpi card-r">
+        <span class="kpi-icon"><i class="bi bi-people"></i></span>
+        <div>
+            <div class="kpi-value">@Model.MemberCount</div>
+            <div class="kpi-label">Members</div>
+        </div>
+    </div>
+    <div class="kpi card-r">
+        <span class="kpi-icon"><i class="bi bi-person-badge"></i></span>
+        <div>
+            <div class="kpi-value">@Model.TrainerCount</div>
+            <div class="kpi-label">Trainers</div>
+        </div>
+    </div>
+    <div class="kpi card-r">
+        <span class="kpi-icon"><i class="bi bi-tags"></i></span>
+        <div>
+            <div class="kpi-value">@Model.ActivePlanCount<span style="font-size:15px;color:var(--muted);font-weight:600"> / @Model.PlanCount</span></div>
+            <div class="kpi-label">Active plans</div>
+        </div>
+    </div>
+    <div class="kpi card-r">
+        <span class="kpi-icon"><i class="bi bi-check2-circle"></i></span>
+        <div>
+            <div class="kpi-value">@Model.ActiveMembershipCount</div>
+            <div class="kpi-label">Active memberships</div>
+        </div>
+    </div>
+    <div class="kpi card-r">
+        <span class="kpi-icon"><i class="bi bi-hourglass-split"></i></span>
+        <div>
+            <div class="kpi-value">@Model.UpcomingMembershipCount</div>
+            <div class="kpi-label">Upcoming memberships</div>
+        </div>
+    </div>
+    <div class="kpi card-r">
+        <span class="kpi-icon"><i class="bi bi-exclamation-triangle"></i></span>
+        <div>
+            <div class="kpi-value">@Model.ExpiringSoonCount</div>
+            <div class="kpi-label">Expiring within 7 days</div>
+        </div>
+    </div>
+</div>
+
+<div class="card-r">
+    <div class="toolbar" style="border-bottom:0">
+        <h2 class="form-section-title" style="margin:0">Current memberships</h2>
+        <a class="btn-r btn-outline-r btn-sm-r" asp-controller="Membership" asp-action="Index">View all</a>
+    </div>
+
+    @if (!Model.CurrentMemberships.Any())
+    {
+        <div class="empty" style="padding:30px 0">
+            <div class="empty-icon"><i class="bi bi-card-checklist"></i></div>
+            <h3>No running memberships</h3>
+            <p>Create a membership to see it here.</p>
+        </div>
+    }
+    else
+    {
+        <table class="table-r">
+            <thead>
+                <tr>
+                    <th>Member</th>
+                    <th>Plan</th>
+                    <th>Status</th>
+                    <th>Ends</th>
+                    <th>Days left</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var m in Model.CurrentMemberships)
+                {
+                    var upcoming = m.StartDate > DateTime.Now;
+                    var status = upcoming ? "Upcoming" : "Active";
+                    var badge = upcoming ? "badge-info" : "badge-ok";
+                    <tr>
+                        <td><a class="person-name" asp-controller="Member" asp-action="Details" asp-route-id="@m.MemberId">@m.MemberName</a></td>
+                        <td>@m.PlanName</td>
+                        <td><span class="badge-r @badge">@status</span></td>
+                        <td>@m.EndDate.ToString("d MMM yyyy")</td>
+                        <td>@m.RemainingDays</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
 </div>
